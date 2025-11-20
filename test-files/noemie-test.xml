@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<noemie>
+  <factures>
+    <facture code="PAT-001" patient="MARTIN Jean">
+      <actes>
+        <acte code="AMI3" date="2024-01-15" montant="25.00"/>
+        <acte code="AMI2" date="2024-01-15" montant="25.00"/>
+      </actes>
+    </facture>
+    <facture code="PAT-002" patient="DUPONT Marie">
+      <actes>
+        <acte code="AMI1" date="2024-01-16" montant="20.00"/>
+        <acte code="DI1" date="2024-01-16" montant="15.00"/>
+      </actes>
+    </facture>
+  </factures>
+  
+  <remboursements>
+    <remboursement facture="INV-PAT-001" montant="40.00" date="2024-02-01" organisme="CPAM"/>
+    <remboursement facture="INV-PAT-002" montant="28.00" date="2024-02-02" organisme="MUTUELLE"/>
+  </remboursements>
+</noemie>

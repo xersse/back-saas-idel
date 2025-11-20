@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<NOEMIE>
+  <Message>
+    <Entete>
+      <Emetteur>AMELI</Emetteur>
+      <Destinataire>IDEL123456</Destinataire>
+      <DateCreation>20250806</DateCreation>
+    </Entete>
+    <Flux>
+      <Paiement>
+        <DatePaiement>20250725</DatePaiement>
+        <Montant>125.67</Montant>
+        <Facture>
+          <Beneficiaire>
+            <Nom>Dupont</Nom>
+            <Prenom>Marie</Prenom>
+            <NIR>2900123456789</NIR>
+          </Beneficiaire>
+          <Soins>
+            <Acte>
+              <Date>20250720</Date>
+              <Code>AMI1</Code>
+              <Montant>25.00</Montant>
+            </Acte>
+            <Acte>
+              <Date>20250721</Date>
+              <Code>AMI2</Code>
+              <Montant>30.00</Montant>
+            </Acte>
+          </Soins>
+        </Facture>
+      </Paiement>
+    </Flux>
+  </Message>
+</NOEMIE>

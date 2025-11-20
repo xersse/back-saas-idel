@@ -1,0 +1,109 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+  imports   FileImport[]
+  invoices  Invoice[]
+  payments  Payment[]
+}
+
+model FileImport {
+  id          String   @id @default(uuid())
+  filename    String
+  originalName String
+  filePath    String
+  fileSize    Int
+  fileType    String
+  importType  String   // NOEMIE, BANK
+  status      String   @default("PENDING") // PENDING, PARSED, ERROR
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  // NOUVEAU: Relations avec les données parsées
+  invoices    Invoice[]  // Factures créées depuis ce fichier
+  payments    Payment[]  @relation("PaymentSource")  // Paiements trouvés dans ce fichier
+  parsed      Boolean    @default(false)  // Le fichier a-t-il été analysé ?
+  parsedAt    DateTime?  // Quand a-t-il été analysé ?
+  parseError  String?    // Message d'erreur si parsing échoué
+
+  @@map("imports")
+}
+
+// Invoices (créances)
+enum InvoiceStatus {
+  OPEN
+  PARTIALLY_PAID
+  PAID
+  REJECTED
+}
+
+model Invoice {
+  id           String        @id @default(uuid())
+  userId       String
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  number       String        // numéro facture/créance
+  debtorName   String        // débiteur
+  dueDate      DateTime?
+  amountCents  Int           // montant en centimes pour éviter les flottants
+  currency     String        @default("EUR")
+  status       InvoiceStatus @default(OPEN)
+  notes        String?       // notes internes
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  
+  // NOUVEAU: Relations avec les fichiers et paiements
+  sourceFileId String?       // Fichier NOÉMIE qui a créé cette facture
+  sourceFile   FileImport?   @relation(fields: [sourceFileId], references: [id])
+  payments     Payment[]     // Paiements reçus pour cette facture
+  
+  @@index([userId])
+  @@index([status])
+  @@index([sourceFileId])
+  @@map("invoices")
+}
+
+// Payments
+enum PaymentSource {
+  CPAM
+  MUTUELLE
+  PATIENT
+  BANK
+}
+
+model Payment {
+  id           String        @id @default(uuid())
+  userId       String
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  source       PaymentSource
+  amountCents  Int
+  currency     String        @default("EUR")
+  receivedAt   DateTime
+  note         String?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  
+  // NOUVEAU: Relations avec les factures et fichiers
+  invoiceId    String?       // Facture liée à ce paiement
+  invoice      Invoice?      @relation(fields: [invoiceId], references: [id])
+  sourceFileId String?       // Fichier qui a généré ce paiement (NOÉMIE ou Banque)
+  sourceFile   FileImport?   @relation("PaymentSource", fields: [sourceFileId], references: [id])
+  
+  @@index([userId])
+  @@index([source])
+  @@index([invoiceId])
+  @@index([sourceFileId])
+  @@map("payments")
+}
